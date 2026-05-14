@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RTX 5090 — UNLEASH THE BEAST | NEXØS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============== RESET & ROOT ============== */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+:root{
+  --bg:#05050a;
+  --bg-2:#0a0a14;
+  --bg-3:#10101c;
+  --panel:rgba(15,15,28,.65);
+  --line:rgba(118,185,0,.18);
+  --line-2:rgba(189,0,255,.18);
+  --green:#76B900;
+  --green-glow:rgba(118,185,0,.55);
+  --purple:#bd00ff;
+  --purple-glow:rgba(189,0,255,.55);
+  --cyan:#00f0ff;
+  --cyan-glow:rgba(0,240,255,.55);
+  --red:#ff2a5e;
+  --text:#eaeaf6;
+  --muted:#7d7d92;
+  --muted-2:#4a4a5c;
+  --display:'Orbitron',sans-serif;
+  --tech:'Rajdhani',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+html,body{background:var(--bg);color:var(--text);font-family:var(--tech);overflow-x:hidden}
+body{cursor:none;min-height:100vh;letter-spacing:.01em}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:none;border:0;background:none;color:inherit}
+::selection{background:var(--green);color:#000}
+
+/* ============== CUSTOM CURSOR ============== */
+.cursor{
+  position:fixed;width:14px;height:14px;border-radius:50%;
+  background:var(--green);pointer-events:none;z-index:10000;
+  mix-blend-mode:screen;transform:translate(-50%,-50%);
+  box-shadow:0 0 14px var(--green),0 0 28px var(--green-glow);
+  transition:width .25s,height .25s,background .25s;
+}
+.cursor-ring{
+  position:fixed;width:38px;height:38px;border:1px solid var(--green);
+  border-radius:50%;pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);transition:transform .12s ease-out,border-color .25s,width .25s,height .25s;
+  mix-blend-mode:screen;
+}
+.cursor.is-hover{width:6px;height:6px;background:var(--cyan);box-shadow:0 0 16px var(--cyan),0 0 32px var(--cyan-glow)}
+.cursor-ring.is-hover{width:60px;height:60px;border-color:var(--cyan)}
+.cursor-trail{position:fixed;width:6px;height:6px;border-radius:50%;pointer-events:none;z-index:9998;mix-blend-mode:screen}
+
+/* ============== LOADER ============== */
+.loader{
+  position:fixed;inset:0;z-index:99999;background:#000;
+  display:flex;align-items:center;justify-content:center;
+  transition:opacity .8s .3s,visibility .8s .3s;
+}
+.loader.is-done{opacity:0;visibility:hidden}
+.loader-inner{text-align:center;width:min(420px,80vw)}
+.loader-logo{
+  font-family:var(--display);font-weight:900;font-size:34px;letter-spacing:.4em;
+  background:linear-gradient(90deg,var(--green),var(--cyan),var(--purple));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  margin-bottom:30px;
+}
+.loader-bar{
+  height:2px;background:rgba(255,255,255,.06);position:relative;overflow:hidden;
+}
+.loader-bar::after{
+  content:'';position:absolute;inset:0;width:0;background:var(--green);
+  box-shadow:0 0 12px var(--green);animation:load 2s ease forwards;
+}
+@keyframes load{to{width:100%}}
+.loader-log{
+  margin-top:18px;font-family:var(--mono);font-size:11px;color:var(--muted);
+  text-align:left;height:80px;overflow:hidden;
+}
+.loader-log span{display:block;opacity:0;animation:logIn .12s forwards}
+.loader-log span:nth-child(1){animation-delay:.15s}
+.loader-log span:nth-child(2){animation-delay:.45s}
+.loader-log span:nth-child(3){animation-delay:.75s}
+.loader-log span:nth-child(4){animation-delay:1.05s}
+.loader-log span:nth-child(5){animation-delay:1.35s;color:var(--green)}
+.loader-log span:nth-child(6){animation-delay:1.7s;color:var(--cyan)}
+@keyframes logIn{to{opacity:1}}
+
+/* ============== BACKGROUND LAYERS ============== */
+.bg-grid{
+  position:fixed;inset:-2px;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(118,185,0,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(118,185,0,.04) 1px, transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(circle at 50% 40%, #000 30%, transparent 75%);
+  -webkit-mask-image:radial-gradient(circle at 50% 40%, #000 30%, transparent 75%);
+}
+.bg-particles{position:fixed;inset:0;z-index:0;pointer-events:none}
+.bg-vignette{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse at 80% 0%, rgba(189,0,255,.10), transparent 50%),
+             radial-gradient(ellipse at 0% 60%, rgba(118,185,0,.08), transparent 55%),
+             radial-gradient(ellipse at 50% 100%, rgba(0,240,255,.06), transparent 50%);
+}
+.bg-noise{
+  position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============== LAYOUT WRAPPERS ============== */
+.wrap{max-width:1320px;margin:0 auto;padding:0 28px;position:relative;z-index:3}
+section{position:relative;z-index:3}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.3em;text-transform:uppercase;
+  color:var(--green);padding:8px 14px;border:1px solid var(--line);
+  background:rgba(118,185,0,.04);border-radius:2px;
+}
+.eyebrow::before{
+  content:'';width:6px;height:6px;background:var(--green);border-radius:50%;
+  box-shadow:0 0 8px var(--green);animation:pulse 1.6s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.section-title{
+  font-family:var(--display);font-weight:900;
+  font-size:clamp(34px,5vw,68px);line-height:.95;letter-spacing:-.01em;
+  text-transform:uppercase;margin:18px 0 12px;
+}
+.section-sub{color:var(--muted);font-size:18px;max-width:620px;line-height:1.55}
+.glow-green{color:var(--green);text-shadow:0 0 18px var(--green-glow)}
+.glow-cyan{color:var(--cyan);text-shadow:0 0 18px var(--cyan-glow)}
+.glow-purple{color:var(--purple);text-shadow:0 0 18px var(--purple-glow)}
+
+/* ============== NAV ============== */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 36px;
+  background:linear-gradient(180deg,rgba(5,5,10,.85),rgba(5,5,10,0));
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.nav.scrolled{background:rgba(5,5,10,.85);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--display);font-weight:900;letter-spacing:.3em;font-size:18px}
+.brand-mark{
+  width:36px;height:36px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--green),var(--cyan));
+  clip-path:polygon(20% 0,100% 0,80% 100%,0 100%);
+  color:#000;font-size:18px;
+}
+.brand b{color:var(--green);text-shadow:0 0 8px var(--green-glow)}
+.nav-links{display:flex;gap:34px;font-size:13px;text-transform:uppercase;letter-spacing:.25em;font-family:var(--mono)}
+.nav-links a{position:relative;color:var(--muted);transition:color .25s}
+.nav-links a:hover{color:var(--green)}
+.nav-links a::after{
+  content:'';position:absolute;left:0;bottom:-6px;width:0;height:1px;background:var(--green);
+  box-shadow:0 0 6px var(--green);transition:width .35s;
+}
+.nav-links a:hover::after{width:100%}
+.nav-right{display:flex;align-items:center;gap:16px}
+.cart-btn{
+  position:relative;padding:10px 14px;border:1px solid var(--line);
+  font-family:var(--mono);font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--green);
+  display:flex;align-items:center;gap:10px;background:rgba(118,185,0,.04);
+}
+.cart-btn:hover{background:rgba(118,185,0,.12);box-shadow:0 0 16px rgba(118,185,0,.25)}
+.cart-count{
+  position:absolute;top:-7px;right:-7px;width:18px;height:18px;border-radius:50%;
+  background:var(--red);color:#fff;font-size:10px;display:grid;place-items:center;
+  box-shadow:0 0 10px var(--red);
+}
+@media (max-width:880px){.nav-links{display:none}.nav{padding:14px 18px}}
+
+/* ============== HERO ============== */
+.hero{
+  min-height:100vh;display:grid;grid-template-columns:1.05fr .95fr;gap:40px;
+  align-items:center;padding:130px 0 90px;position:relative;
+}
+.hero::before{
+  content:'';position:absolute;left:-200px;top:50%;width:400px;height:400px;border-radius:50%;
+  background:radial-gradient(circle,var(--purple-glow),transparent 60%);
+  filter:blur(40px);transform:translateY(-50%);z-index:0;
+}
+.hero::after{
+  content:'';position:absolute;right:-150px;top:30%;width:500px;height:500px;border-radius:50%;
+  background:radial-gradient(circle,var(--green-glow),transparent 60%);
+  filter:blur(60px);z-index:0;
+}
+.hero-left{position:relative;z-index:3}
+.hero-title{
+  font-family:var(--display);font-weight:900;
+  font-size:clamp(56px,8.2vw,128px);line-height:.86;letter-spacing:-.02em;
+  text-transform:uppercase;margin:22px 0;
+}
+.hero-title .line{display:block;position:relative;overflow:hidden;padding-bottom:.04em}
+.hero-title .line-inner{display:inline-block;animation:rise 1s cubic-bezier(.2,.8,.2,1) both}
+.line-1 .line-inner{animation-delay:.4s}
+.line-2 .line-inner{animation-delay:.55s}
+.line-3 .line-inner{animation-delay:.7s}
+@keyframes rise{from{transform:translateY(105%);opacity:0}to{transform:translateY(0);opacity:1}}
+
+.hero-title .beast{
+  background:linear-gradient(180deg,#fff 0%,#bdbdbd 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  position:relative;
+}
+
+/* glitch */
+.glitch{position:relative;display:inline-block}
+.glitch::before,.glitch::after{
+  content:attr(data-text);position:absolute;inset:0;
+  background:var(--bg);overflow:hidden;
+}
+.glitch::before{color:var(--cyan);transform:translate(-2px,0);animation:gl1 4.5s infinite linear;clip-path:polygon(0 0,100% 0,100% 35%,0 35%)}
+.glitch::after{color:var(--purple);transform:translate(2px,0);animation:gl2 4.5s infinite linear;clip-path:polygon(0 65%,100% 65%,100% 100%,0 100%)}
+@keyframes gl1{
+  0%,9%,11%,29%,31%,59%,61%,100%{transform:translate(0,0);clip-path:polygon(0 0,100% 0,100% 0,0 0)}
+  10%{transform:translate(-3px,1px);clip-path:polygon(0 20%,100% 20%,100% 40%,0 40%)}
+  30%{transform:translate(2px,-1px);clip-path:polygon(0 50%,100% 50%,100% 65%,0 65%)}
+  60%{transform:translate(-2px,2px);clip-path:polygon(0 10%,100% 10%,100% 22%,0 22%)}
+}
+@keyframes gl2{
+  0%,14%,16%,49%,51%,79%,81%,100%{transform:translate(0,0);clip-path:polygon(0 0,100% 0,100% 0,0 0)}
+  15%{transform:translate(3px,-1px);clip-path:polygon(0 60%,100% 60%,100% 75%,0 75%)}
+  50%{transform:translate(-3px,1px);clip-path:polygon(0 80%,100% 80%,100% 92%,0 92%)}
+  80%{transform:translate(2px,2px);clip-path:polygon(0 45%,100% 45%,100% 55%,0 55%)}
+}
+
+.hero-sub{font-size:20px;color:var(--muted);max-width:540px;margin:20px 0 36px;line-height:1.6;opacity:0;animation:fadeUp 1s 1s forwards}
+.hero-sub b{color:var(--text)}
+@keyframes fadeUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* hero stats ticker */
+.hero-ticker{
+  display:flex;gap:0;border:1px solid var(--line);
+  font-family:var(--mono);font-size:12px;margin-bottom:30px;
+  background:rgba(15,15,28,.45);backdrop-filter:blur(8px);
+  opacity:0;animation:fadeUp 1s 1.2s forwards;
+}
+.tick{padding:14px 20px;border-right:1px solid var(--line);min-width:0}
+.tick:last-child{border-right:0}
+.tick .k{color:var(--muted);letter-spacing:.2em;text-transform:uppercase;font-size:10px;display:block;margin-bottom:6px}
+.tick .v{color:var(--green);font-size:18px;font-weight:700;text-shadow:0 0 8px var(--green-glow)}
+
+.hero-cta{display:flex;gap:18px;align-items:center;flex-wrap:wrap;opacity:0;animation:fadeUp 1s 1.4s forwards}
+.btn{
+  position:relative;font-family:var(--display);font-weight:700;letter-spacing:.25em;text-transform:uppercase;
+  font-size:13px;padding:18px 32px;display:inline-flex;align-items:center;gap:14px;
+  border:1px solid currentColor;overflow:hidden;transition:transform .25s;
+}
+.btn::before{
+  content:'';position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(90deg,transparent,currentColor,transparent);
+  opacity:.15;transform:translateX(-100%);transition:transform .6s;
+}
+.btn:hover::before{transform:translateX(100%)}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{
+  color:#000;background:var(--green);border-color:var(--green);
+  box-shadow:0 0 24px var(--green-glow),inset 0 0 20px rgba(255,255,255,.2);
+  animation:btnPulse 2.4s ease-in-out infinite;
+}
+@keyframes btnPulse{0%,100%{box-shadow:0 0 20px var(--green-glow),inset 0 0 20px rgba(255,255,255,.2)}50%{box-shadow:0 0 40px var(--green),inset 0 0 30px rgba(255,255,255,.3)}}
+.btn-primary:hover{box-shadow:0 0 50px var(--green),inset 0 0 30px rgba(255,255,255,.3)}
+.btn-ghost{color:var(--cyan);background:rgba(0,240,255,.04)}
+.btn-ghost:hover{background:rgba(0,240,255,.12);box-shadow:0 0 24px rgba(0,240,255,.3)}
+
+/* hero right - GPU showcase */
+.hero-right{position:relative;height:600px;display:grid;place-items:center}
+.gpu-stage{
+  width:100%;height:100%;perspective:1400px;
+  display:grid;place-items:center;position:relative;
+}
+.gpu-card{
+  width:min(560px,90%);transform-style:preserve-3d;
+  animation:gpuFloat 6s ease-in-out infinite,gpuSpin 14s linear infinite;
+}
+@keyframes gpuFloat{0%,100%{translate:0 0}50%{translate:0 -18px}}
+@keyframes gpuSpin{from{transform:rotateY(-12deg)}50%{transform:rotateY(12deg)}to{transform:rotateY(-12deg)}}
+.gpu-orbit{
+  position:absolute;inset:0;border-radius:50%;
+  border:1px solid var(--line);opacity:.5;
+  animation:rot 30s linear infinite;
+}
+.gpu-orbit.b{transform:rotate(60deg);border-color:var(--line-2);animation-duration:45s;animation-direction:reverse}
+.gpu-orbit.c{transform:rotate(-30deg);border-color:rgba(0,240,255,.18);animation-duration:60s}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+.gpu-rings{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.gpu-glow{
+  position:absolute;width:80%;height:80%;border-radius:50%;
+  background:radial-gradient(circle,var(--green-glow),transparent 65%);
+  filter:blur(40px);animation:hue 6s ease-in-out infinite alternate;
+}
+@keyframes hue{0%{filter:blur(40px) hue-rotate(0)}100%{filter:blur(40px) hue-rotate(80deg)}}
+
+.gpu-labels{position:absolute;inset:0;pointer-events:none;font-family:var(--mono);font-size:11px;color:var(--cyan);letter-spacing:.2em;text-transform:uppercase}
+.gpu-labels span{position:absolute;opacity:.85;padding:6px 10px;background:rgba(0,240,255,.06);border:1px solid rgba(0,240,255,.25)}
+.gpu-labels span::before{content:'';position:absolute;width:30px;height:1px;background:var(--cyan);box-shadow:0 0 4px var(--cyan)}
+.lbl-1{top:18%;left:-8%}.lbl-1::before{left:100%;top:50%}
+.lbl-2{top:46%;right:-12%}.lbl-2::before{right:100%;top:50%}
+.lbl-3{bottom:18%;left:-2%}.lbl-3::before{left:100%;top:50%}
+
+/* scroll indicator */
+.scroll-down{
+  position:absolute;left:50%;bottom:24px;transform:translateX(-50%);
+  font-family:var(--mono);font-size:10px;letter-spacing:.4em;color:var(--muted);
+  text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:10px;
+}
+.scroll-down i{
+  width:1px;height:36px;background:linear-gradient(180deg,var(--green),transparent);
+  animation:scrollDown 1.6s ease-in-out infinite;
+}
+@keyframes scrollDown{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1)}100%{transform:scaleY(0);transform-origin:bottom}}
+
+@media (max-width:980px){
+  .hero{grid-template-columns:1fr;padding-top:110px}
+  .hero-right{height:440px;order:-1}
+}
+
+/* ============== STATS BAR ============== */
+.stats{padding:80px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(118,185,0,.025),transparent)}
+.stats-headline{font-family:var(--display);font-weight:900;font-size:clamp(28px,4vw,52px);text-align:center;margin-bottom:60px;letter-spacing:-.01em}
+.stats-headline em{font-style:normal;background:linear-gradient(90deg,var(--green),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line)}
+.stat-cell{
+  padding:46px 30px;text-align:left;position:relative;
+  border-right:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(118,185,0,.02),transparent);
+}
+.stat-cell:last-child{border-right:0}
+.stat-cell::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--green),transparent);opacity:.35;
+}
+.stat-cell .num{font-family:var(--display);font-weight:900;font-size:clamp(40px,5.5vw,82px);line-height:1;color:var(--green);text-shadow:0 0 24px var(--green-glow)}
+.stat-cell .num span{color:var(--text);font-size:.55em;text-shadow:none;margin-left:2px}
+.stat-cell .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);margin-top:14px}
+.stat-cell .sub{font-size:13px;color:var(--text);margin-top:6px;opacity:.7}
+@media (max-width:880px){.stats-grid{grid-template-columns:repeat(2,1fr)}.stat-cell:nth-child(2){border-right:0}.stat-cell:nth-child(1),.stat-cell:nth-child(2){border-bottom:1px solid var(--line)}}
+
+/* ============== FEATURES ============== */
+.features{padding:140px 0}
+.features-head{display:flex;align-items:end;justify-content:space-between;gap:40px;margin-bottom:70px;flex-wrap:wrap}
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.feature-card{
+  position:relative;padding:36px 32px;
+  background:linear-gradient(180deg,rgba(15,15,28,.7),rgba(15,15,28,.3));
+  border:1px solid var(--line);overflow:hidden;
+  transition:transform .4s cubic-bezier(.2,.8,.2,1),border-color .4s;
+  backdrop-filter:blur(10px);min-height:280px;
+}
+.feature-card::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(118,185,0,.12),transparent 40%);
+  opacity:0;transition:opacity .4s;pointer-events:none;
+}
+.feature-card:hover{transform:translateY(-6px);border-color:var(--green)}
+.feature-card:hover::before{opacity:1}
+.feature-card .corner{
+  position:absolute;width:12px;height:12px;border:1px solid var(--green);
+  box-shadow:0 0 8px var(--green-glow);opacity:.5;transition:opacity .3s;
+}
+.feature-card:hover .corner{opacity:1}
+.feature-card .corner.tl{top:8px;left:8px;border-right:0;border-bottom:0}
+.feature-card .corner.tr{top:8px;right:8px;border-left:0;border-bottom:0}
+.feature-card .corner.bl{bottom:8px;left:8px;border-right:0;border-top:0}
+.feature-card .corner.br{bottom:8px;right:8px;border-left:0;border-top:0}
+.feature-icon{
+  width:56px;height:56px;display:grid;place-items:center;margin-bottom:24px;
+  background:linear-gradient(135deg,rgba(118,185,0,.15),rgba(0,240,255,.05));
+  border:1px solid var(--line);
+}
+.feature-icon svg{width:30px;height:30px;stroke:var(--green);fill:none;stroke-width:1.5;filter:drop-shadow(0 0 6px var(--green-glow))}
+.feature-card h3{font-family:var(--display);font-weight:800;font-size:22px;text-transform:uppercase;letter-spacing:.02em;margin-bottom:10px}
+.feature-card p{color:var(--muted);font-size:15px;line-height:1.6}
+.feature-tag{position:absolute;top:18px;right:18px;font-family:var(--mono);font-size:9px;letter-spacing:.3em;color:var(--cyan);text-transform:uppercase}
+.feature-card:nth-child(2):hover{border-color:var(--cyan)}
+.feature-card:nth-child(2):hover::before{background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(0,240,255,.12),transparent 40%)}
+.feature-card:nth-child(2) .feature-icon svg{stroke:var(--cyan)}
+.feature-card:nth-child(4):hover{border-color:var(--purple)}
+.feature-card:nth-child(4):hover::before{background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(189,0,255,.12),transparent 40%)}
+.feature-card:nth-child(4) .feature-icon svg{stroke:var(--purple)}
+@media (max-width:880px){.features-grid{grid-template-columns:1fr}}
+
+/* ============== BENCHMARKS ============== */
+.bench{padding:120px 0;background:linear-gradient(180deg,rgba(189,0,255,.03),transparent)}
+.bench-wrap{display:grid;grid-template-columns:1fr 1.4fr;gap:60px;align-items:start}
+.bench-toggles{display:flex;gap:8px;margin:30px 0 0;flex-wrap:wrap}
+.toggle{
+  font-family:var(--mono);font-size:11px;letter-spacing:.25em;text-transform:uppercase;
+  padding:10px 16px;border:1px solid var(--line);color:var(--muted);background:rgba(15,15,28,.5);
+}
+.toggle.active{color:#000;background:var(--green);border-color:var(--green);box-shadow:0 0 20px var(--green-glow)}
+.toggle:not(.active):hover{color:var(--green);border-color:var(--green)}
+.bench-chart{
+  background:rgba(10,10,20,.6);border:1px solid var(--line);
+  padding:36px;backdrop-filter:blur(10px);
+}
+.bench-chart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;padding-bottom:20px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted)}
+.bench-row{margin-bottom:26px}
+.bench-row:last-child{margin-bottom:0}
+.bench-label{display:flex;justify-content:space-between;align-items:end;margin-bottom:8px}
+.bench-label .game{font-family:var(--display);font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.05em}
+.bench-label .fps{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.bench-bars{display:flex;flex-direction:column;gap:6px}
+.bar{
+  position:relative;height:22px;background:rgba(255,255,255,.03);
+  border:1px solid var(--line);overflow:hidden;
+}
+.bar-fill{
+  height:100%;width:0;transition:width 1.4s cubic-bezier(.2,.8,.2,1);
+  position:relative;
+}
+.bar-fill::after{
+  content:'';position:absolute;right:0;top:0;bottom:0;width:30px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.4));
+}
+.bar-fill.is-5090{background:linear-gradient(90deg,var(--green),var(--cyan));box-shadow:inset 0 0 12px rgba(255,255,255,.3),0 0 20px var(--green-glow)}
+.bar-fill.is-4090{background:linear-gradient(90deg,#3a3a4a,#5a5a6a)}
+.bar-tag{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:#000;font-weight:700;z-index:2}
+.bar-tag.muted{color:var(--text)}
+.bar-val{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:11px;font-weight:700;z-index:2}
+.bar-fill.is-5090 .bar-val{color:#000}
+.bar-fill.is-4090 .bar-val{color:var(--text)}
+@media (max-width:880px){.bench-wrap{grid-template-columns:1fr;gap:30px}}
+
+/* ============== PRODUCTS ============== */
+.products{padding:140px 0}
+.products-head{text-align:center;margin-bottom:70px}
+.products-head .section-sub{margin:14px auto 0}
+.products-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:center}
+.product-card{
+  position:relative;background:linear-gradient(180deg,rgba(15,15,28,.85),rgba(15,15,28,.4));
+  border:1px solid var(--line);padding:38px 30px;
+  transition:transform .5s cubic-bezier(.2,.8,.2,1),border-color .5s;
+  transform-style:preserve-3d;
+}
+.product-card:hover{border-color:var(--green)}
+.product-card.featured{
+  border:1px solid var(--green);
+  box-shadow:0 0 40px rgba(118,185,0,.18),inset 0 0 40px rgba(118,185,0,.06);
+  transform:scale(1.04);
+}
+.product-card.featured::before{
+  content:'';position:absolute;inset:-1px;z-index:-1;
+  background:linear-gradient(135deg,var(--green),var(--cyan),var(--purple),var(--green));
+  background-size:400% 400%;animation:flow 6s linear infinite;opacity:.6;
+}
+@keyframes flow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.product-badge{
+  position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+  font-family:var(--display);font-weight:800;font-size:11px;letter-spacing:.3em;
+  padding:6px 16px;background:var(--green);color:#000;
+  box-shadow:0 0 20px var(--green-glow);
+}
+.product-vendor{font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--cyan);text-transform:uppercase;margin-bottom:10px}
+.product-name{font-family:var(--display);font-weight:800;font-size:24px;text-transform:uppercase;line-height:1.05;margin-bottom:8px}
+.product-tag{font-size:13px;color:var(--muted);margin-bottom:24px}
+.product-visual{
+  height:160px;display:grid;place-items:center;margin:8px 0 24px;
+  position:relative;overflow:hidden;
+  background:radial-gradient(circle at 50% 50%,rgba(118,185,0,.15),transparent 60%);
+}
+.product-visual svg{width:80%;height:80%;filter:drop-shadow(0 0 12px var(--green-glow))}
+.product-price{display:flex;align-items:baseline;gap:10px;margin-bottom:24px}
+.product-price .p{font-family:var(--display);font-weight:900;font-size:38px}
+.product-price .strike{font-family:var(--mono);font-size:14px;color:var(--muted-2);text-decoration:line-through}
+.product-price .save{font-family:var(--mono);font-size:11px;color:var(--green);letter-spacing:.2em}
+.product-specs{list-style:none;margin-bottom:28px}
+.product-specs li{padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.06);font-size:13px;display:flex;align-items:center;gap:10px;color:var(--muted)}
+.product-specs li b{color:var(--text);font-weight:600;margin-left:auto;font-family:var(--mono)}
+.product-specs li::before{content:'';width:6px;height:6px;background:var(--green);box-shadow:0 0 6px var(--green);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.btn-add{width:100%;padding:18px;justify-content:center;font-size:12px}
+@media (max-width:980px){.products-grid{grid-template-columns:1fr;max-width:420px;margin:0 auto}.product-card.featured{transform:scale(1)}}
+
+/* ============== URGENCY ============== */
+.urgency{padding:60px 0}
+.urgency-card{
+  position:relative;border:1px solid var(--red);background:linear-gradient(135deg,rgba(255,42,94,.08),rgba(189,0,255,.05));
+  padding:36px 50px;display:flex;align-items:center;justify-content:space-between;gap:30px;flex-wrap:wrap;
+  overflow:hidden;
+}
+.urgency-card::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(45deg,rgba(255,42,94,.04),rgba(255,42,94,.04) 12px,transparent 12px,transparent 24px);
+  pointer-events:none;
+}
+.urgency-left{display:flex;align-items:center;gap:24px;position:relative;z-index:2}
+.urgency-pulse{
+  width:14px;height:14px;border-radius:50%;background:var(--red);box-shadow:0 0 16px var(--red);
+  animation:pulse 1s infinite;
+}
+.urgency-text{font-family:var(--display);font-weight:900;font-size:clamp(20px,2.4vw,28px);text-transform:uppercase;letter-spacing:.04em}
+.urgency-text b{color:var(--red);text-shadow:0 0 12px var(--red)}
+.countdown{display:flex;gap:10px;position:relative;z-index:2}
+.cd-cell{
+  background:rgba(0,0,0,.5);border:1px solid var(--line);padding:10px 14px;text-align:center;min-width:62px;
+  font-family:var(--mono);
+}
+.cd-cell .n{font-size:24px;font-weight:700;color:var(--green);text-shadow:0 0 10px var(--green-glow)}
+.cd-cell .l{font-size:9px;letter-spacing:.3em;color:var(--muted);margin-top:2px;text-transform:uppercase}
+
+/* ============== REVIEWS ============== */
+.reviews{padding:140px 0}
+.reviews-head{display:flex;align-items:end;justify-content:space-between;margin-bottom:60px;flex-wrap:wrap;gap:30px}
+.reviews-rating{text-align:right;font-family:var(--mono)}
+.reviews-rating .big{font-family:var(--display);font-size:48px;font-weight:900;color:var(--green);text-shadow:0 0 16px var(--green-glow)}
+.reviews-rating .lbl{font-size:11px;letter-spacing:.3em;color:var(--muted);text-transform:uppercase}
+.reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.review{
+  background:rgba(15,15,28,.6);border:1px solid var(--line);padding:32px;backdrop-filter:blur(8px);
+  position:relative;transition:transform .3s,border-color .3s;
+}
+.review:hover{transform:translateY(-4px);border-color:var(--cyan)}
+.review-stars{display:flex;gap:3px;margin-bottom:16px}
+.review-stars i{width:14px;height:14px;background:var(--green);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);box-shadow:0 0 6px var(--green)}
+.review p{font-size:15px;color:var(--text);line-height:1.65;margin-bottom:22px;font-style:italic}
+.review-author{display:flex;align-items:center;gap:14px}
+.review-avatar{
+  width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--green),var(--cyan));color:#000;font-family:var(--display);font-weight:900;
+  box-shadow:0 0 14px var(--green-glow);
+}
+.review-name{font-family:var(--display);font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.05em}
+.review-handle{font-family:var(--mono);font-size:11px;color:var(--muted)}
+@media (max-width:880px){.reviews-grid{grid-template-columns:1fr}}
+
+/* ============== FAQ ============== */
+.faq{padding:120px 0;border-top:1px solid var(--line)}
+.faq-wrap{display:grid;grid-template-columns:.85fr 1.15fr;gap:80px;align-items:start}
+.faq-list{display:flex;flex-direction:column;gap:0;border:1px solid var(--line)}
+.faq-item{border-bottom:1px solid var(--line);transition:background .3s}
+.faq-item:last-child{border-bottom:0}
+.faq-item.open{background:rgba(118,185,0,.04)}
+.faq-q{
+  width:100%;text-align:left;padding:24px 26px;display:flex;align-items:center;justify-content:space-between;gap:20px;
+  font-family:var(--display);font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.04em;
+}
+.faq-q .icn{
+  width:24px;height:24px;border:1px solid var(--line);display:grid;place-items:center;color:var(--green);
+  font-family:var(--mono);font-size:18px;transition:transform .3s,border-color .3s;flex-shrink:0;
+}
+.faq-item.open .faq-q .icn{transform:rotate(45deg);border-color:var(--green);box-shadow:0 0 10px var(--green-glow)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.2,.8,.2,1),padding .3s}
+.faq-item.open .faq-a{max-height:240px;padding:0 26px 22px}
+.faq-a p{color:var(--muted);line-height:1.65;font-size:15px}
+@media (max-width:880px){.faq-wrap{grid-template-columns:1fr;gap:40px}}
+
+/* ============== NEWSLETTER ============== */
+.news{padding:120px 0;position:relative;text-align:center}
+.news::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 50% 50%,rgba(118,185,0,.08),transparent 50%);
+}
+.news h2{font-family:var(--display);font-weight:900;font-size:clamp(40px,6vw,78px);text-transform:uppercase;letter-spacing:-.01em;line-height:1}
+.news h2 em{font-style:normal;background:linear-gradient(90deg,var(--green),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.news p{color:var(--muted);max-width:520px;margin:18px auto 36px;font-size:17px;line-height:1.6}
+.news-form{display:flex;max-width:520px;margin:0 auto;border:1px solid var(--green);background:rgba(0,0,0,.5);box-shadow:0 0 30px var(--green-glow)}
+.news-form input{
+  flex:1;background:transparent;border:0;outline:0;color:var(--text);
+  padding:18px 22px;font-family:var(--mono);font-size:14px;letter-spacing:.05em;
+  cursor:none;
+}
+.news-form input::placeholder{color:var(--muted)}
+.news-form button{
+  background:var(--green);color:#000;padding:0 28px;font-family:var(--display);font-weight:800;
+  letter-spacing:.2em;text-transform:uppercase;font-size:12px;
+}
+.news-form button:hover{background:var(--cyan)}
+
+/* ============== FOOTER ============== */
+footer{
+  border-top:1px solid var(--line);padding:60px 0 30px;background:rgba(5,5,10,.6);
+  position:relative;overflow:hidden;
+}
+footer::before{
+  content:'';position:absolute;inset:0;opacity:.04;
+  background-image:linear-gradient(rgba(118,185,0,.5) 1px,transparent 1px),linear-gradient(90deg,rgba(118,185,0,.5) 1px,transparent 1px);
+  background-size:40px 40px;
+  animation:gridShift 20s linear infinite;
+}
+@keyframes gridShift{to{background-position:40px 40px}}
+.foot-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:40px;margin-bottom:50px}
+.foot h4{font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.25em;text-transform:uppercase;margin-bottom:16px;color:var(--green)}
+.foot ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+.foot ul a{color:var(--muted);font-size:14px;transition:color .25s}
+.foot ul a:hover{color:var(--text)}
+.foot-brand{font-family:var(--display);font-weight:900;font-size:24px;letter-spacing:.3em;margin-bottom:18px}
+.foot-brand b{color:var(--green);text-shadow:0 0 8px var(--green-glow)}
+.foot-about{color:var(--muted);font-size:14px;line-height:1.6;max-width:280px}
+.foot-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:30px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;flex-wrap:wrap;gap:20px}
+.foot-pays{display:flex;gap:14px;align-items:center}
+.foot-pays b{padding:6px 12px;border:1px solid var(--line);font-size:10px;color:var(--text)}
+@media (max-width:880px){.foot-grid{grid-template-columns:1fr 1fr;gap:30px}}
+
+/* ============== RGB CHAOS MODE (Konami easter egg) ============== */
+.rgb-chaos{animation:rgbChaos .8s linear infinite!important}
+@keyframes rgbChaos{
+  0%{filter:hue-rotate(0)}
+  100%{filter:hue-rotate(360deg)}
+}
+.rgb-chaos *{transition:none!important}
+
+/* ============== REVEAL ON SCROLL ============== */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.reveal.is-in{opacity:1;transform:translateY(0)}
+.reveal.delay-1{transition-delay:.1s}
+.reveal.delay-2{transition-delay:.2s}
+.reveal.delay-3{transition-delay:.3s}
+.reveal.delay-4{transition-delay:.4s}
+
+/* utility */
+.hide-mobile{display:initial}
+@media (max-width:680px){.hide-mobile{display:none}}
+</style>
+</head>
+<body>
+
+<!-- ============== LOADER ============== -->
+<div class="loader" id="loader">
+  <div class="loader-inner">
+    <div class="loader-logo">NEXØS // RTX 5090</div>
+    <div class="loader-bar"></div>
+    <div class="loader-log">
+      <span>&gt; INITIALIZING BLACKWELL ARCHITECTURE...</span>
+      <span>&gt; ALLOCATING 32GB GDDR7 MEMORY...</span>
+      <span>&gt; SPINNING UP 21,760 CUDA CORES...</span>
+      <span>&gt; CALIBRATING DLSS 4 NEURAL ENGINE...</span>
+      <span>&gt; STATUS: READY</span>
+      <span>&gt; WELCOME, OPERATOR.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============== CURSOR ============== -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ============== BACKGROUND LAYERS ============== -->
+<div class="bg-grid"></div>
+<canvas class="bg-particles" id="particles"></canvas>
+<div class="bg-vignette"></div>
+<div class="bg-noise"></div>
+
+<!-- ============== NAV ============== -->
+<nav class="nav" id="nav">
+  <a class="brand" href="#">
+    <span class="brand-mark">N</span>
+    NEX<b>Ø</b>S
+  </a>
+  <div class="nav-links">
+    <a href="#stats">Specs</a>
+    <a href="#features">Features</a>
+    <a href="#bench">Benchmarks</a>
+    <a href="#products">Models</a>
+    <a href="#faq">Support</a>
+  </div>
+  <div class="nav-right">
+    <button class="cart-btn" data-hover>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l3 14h12l3-9H7"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+      CART
+      <span class="cart-count">3</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ============== HERO ============== -->
+<section class="hero">
+  <div class="wrap" style="display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center">
+    <div class="hero-left">
+      <span class="eyebrow">NEW · BLACKWELL ARCHITECTURE · 2026</span>
+      <h1 class="hero-title">
+        <span class="line line-1"><span class="line-inner">UNLEASH</span></span>
+        <span class="line line-2"><span class="line-inner">THE&nbsp;<span class="glitch beast" data-text="BEAST">BEAST</span></span></span>
+        <span class="line line-3"><span class="line-inner glow-green">RTX&nbsp;5090.</span></span>
+      </h1>
+      <p class="hero-sub">Experience next-gen performance with <b>21,760 CUDA cores</b>, <b>32GB GDDR7</b>, and DLSS 4 Multi Frame Generation. The future of gaming and AI rendering — engineered to obliterate every benchmark you throw at it.</p>
+
+      <div class="hero-ticker">
+        <div class="tick"><span class="k">Memory</span><span class="v">32 GB GDDR7</span></div>
+        <div class="tick"><span class="k">CUDA</span><span class="v">21,760</span></div>
+        <div class="tick"><span class="k">Boost</span><span class="v">2.41 GHz</span></div>
+        <div class="tick hide-mobile"><span class="k">TGP</span><span class="v">575 W</span></div>
+      </div>
+
+      <div class="hero-cta">
+        <button class="btn btn-primary" data-hover>
+          BUY NOW
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </button>
+        <button class="btn btn-ghost" data-hover>WATCH FILM</button>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="gpu-stage">
+        <div class="gpu-rings">
+          <div class="gpu-orbit"></div>
+          <div class="gpu-orbit b"></div>
+          <div class="gpu-orbit c"></div>
+          <div class="gpu-glow"></div>
+        </div>
+        <div class="gpu-card">
+          <!-- GPU SVG -->
+          <svg viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="gpuBody" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#1a1a26"/>
+                <stop offset=".5" stop-color="#0a0a14"/>
+                <stop offset="1" stop-color="#1a1a26"/>
+              </linearGradient>
+              <linearGradient id="fanRing" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#76B900"/>
+                <stop offset="1" stop-color="#00f0ff"/>
+              </linearGradient>
+              <radialGradient id="fanCenter" cx=".5" cy=".5" r=".5">
+                <stop offset="0" stop-color="#bd00ff" stop-opacity=".8"/>
+                <stop offset="1" stop-color="#bd00ff" stop-opacity="0"/>
+              </radialGradient>
+              <filter id="gpuGlow"><feGaussianBlur stdDeviation="4"/></filter>
+            </defs>
+            <!-- shadow -->
+            <ellipse cx="300" cy="295" rx="220" ry="10" fill="#000" opacity=".6"/>
+            <!-- main body -->
+            <path d="M30 90 L60 60 L540 60 L570 90 L570 240 L540 270 L60 270 L30 240 Z" fill="url(#gpuBody)" stroke="#76B900" stroke-width="1" opacity=".95"/>
+            <!-- top accent strip -->
+            <rect x="60" y="68" width="480" height="3" fill="#76B900" opacity=".7"/>
+            <rect x="60" y="68" width="480" height="3" fill="#76B900" filter="url(#gpuGlow)" opacity=".5"/>
+            <!-- diagonal stripes -->
+            <path d="M30 240 L100 170 M70 240 L140 170 M110 240 L180 170" stroke="#76B900" stroke-width="1.5" opacity=".4"/>
+            <!-- branding -->
+            <text x="50" y="106" font-family="Orbitron" font-size="14" font-weight="900" fill="#76B900" letter-spacing="3">NEX0S</text>
+            <text x="50" y="124" font-family="JetBrains Mono" font-size="9" fill="#7d7d92" letter-spacing="2">SERIES X</text>
+            <text x="490" y="106" font-family="Orbitron" font-size="22" font-weight="900" fill="#fff" letter-spacing="2">5090</text>
+            <text x="475" y="124" font-family="JetBrains Mono" font-size="9" fill="#00f0ff" letter-spacing="2">RTX SERIES</text>
+
+            <!-- left fan -->
+            <circle cx="170" cy="165" r="78" fill="#05050a" stroke="url(#fanRing)" stroke-width="2"/>
+            <circle cx="170" cy="165" r="68" fill="none" stroke="#76B900" stroke-width=".5" opacity=".4"/>
+            <circle cx="170" cy="165" r="32" fill="url(#fanCenter)"/>
+            <circle cx="170" cy="165" r="16" fill="#0a0a14" stroke="#bd00ff" stroke-width="1"/>
+            <!-- fan blades (left) - rotating via animateTransform -->
+            <g transform="translate(170 165)">
+              <g>
+                <path d="M0 -65 Q20 -50 12 -30 Q0 -20 -10 -28 Q-18 -45 0 -65" fill="#1a1a26" stroke="#76B900" stroke-width=".8" opacity=".9"/>
+                <path d="M0 -65 Q20 -50 12 -30 Q0 -20 -10 -28 Q-18 -45 0 -65" fill="#1a1a26" stroke="#76B900" stroke-width=".8" opacity=".9" transform="rotate(60)"/>
+                <path d="M0 -65 Q20 -50 12 -30 Q0 -20 -10 -28 Q-18 -45 0 -65" fill="#1a1a26" stroke="#76B900" stroke-width=".8" opacity=".9" transform="rotate(120)"/>
+                <path d="M0 -65 Q20 -50 12 -30 Q0 -20 -10 -28 Q-18 -45 0 -65" fill="#1a1a26" stroke="#76B900" stroke-width=".8" opacity=".9" transform="rotate(180)"/>
+                <path d="M0 -65 Q20 -50 12 -30 Q0 -20 -10 -28 Q-18 -45 0 -65" fill="#1a1a26" stroke="#76B900" stroke-width=".8" opacity=".9" transform="rotate(240)"/>
+                <path d="M0 -65 Q20 -50 12 -30 Q0 -20 -10 -28 Q-18 -45 0 -65" fill="#1a1a26" stroke="#76B900" stroke-width=".8" opacity=".9" transform="rotate(300)"/>
+                <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="4s" repeatCount="indefinite"/>
+              </g>
+            </g>
+
+            <!-- right fan -->
+            <circle cx="430" cy="165" r="78" fill="#05050a" stroke="url(#fanRing)" stroke-width="2"/>
+            <circle cx="430" cy="165" r="68" fill="none" stroke="#76B900" stroke-width=".5" opacity=".4"/>
+            <circle cx="430" cy="165" r="32" fill="url(#fanCenter)"/>
+            <circle cx="430" cy="165" r="16" fill="#0a0a14" stroke="#bd00ff" stroke-width="1"/>
+            <g transform="translate(430 165)">
+              <g>
+                <path d="M0 -65 Q20 -50 12 -30 Q0 -20 -10 -28 Q-18 -45 0 -65" fill="#1a1a26" stroke="#76B900" stroke-width=".8" opacity=".9"/>
+                <path d="M0 -65 Q20 -50 12 -30 Q0 -20 -10 -28 Q-18 -45 0 -65" fill="#1a1a26" stroke="#76B900" stroke-width=".8" opacity=".9" transform="rotate(60)"/>
+                <path d="M0 -65 Q20 -50 12 -30 Q0 -20 -10 -28 Q-18 -45 0 -65" fill="#1a1a26" stroke="#76B900" stroke-width=".8" opacity=".9" transform="rotate(120)"/>
+                <path d="M0 -65 Q20 -50 12 -30 Q0 -20 -10 -28 Q-18 -45 0 -65" fill="#1a1a26" stroke="#76B900" stroke-width=".8" opacity=".9" transform="rotate(180)"/>
+                <path d="M0 -65 Q20 -50 12 -30 Q0 -20 -10 -28 Q-18 -45 0 -65" fill="#1a1a26" stroke="#76B900" stroke-width=".8" opacity=".9" transform="rotate(240)"/>
+                <path d="M0 -65 Q20 -50 12 -30 Q0 -20 -10 -28 Q-18 -45 0 -65" fill="#1a1a26" stroke="#76B900" stroke-width=".8" opacity=".9" transform="rotate(300)"/>
+                <animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="3.5s" repeatCount="indefinite"/>
+              </g>
+            </g>
+
+            <!-- center light bar -->
+            <rect x="270" y="120" width="60" height="90" fill="#05050a" stroke="#00f0ff" stroke-width=".8"/>
+            <rect x="275" y="125" width="50" height="6" fill="#00f0ff" opacity=".6">
+              <animate attributeName="opacity" values=".4;1;.4" dur="2s" repeatCount="indefinite"/>
+            </rect>
+            <text x="300" y="155" font-family="JetBrains Mono" font-size="10" fill="#76B900" text-anchor="middle" letter-spacing="2">DLSS</text>
+            <text x="300" y="170" font-family="Orbitron" font-size="14" fill="#fff" text-anchor="middle" font-weight="700">4.0</text>
+            <rect x="275" y="180" width="50" height="2" fill="#76B900" opacity=".8"/>
+            <rect x="275" y="186" width="35" height="2" fill="#76B900" opacity=".5"/>
+            <rect x="275" y="192" width="42" height="2" fill="#bd00ff" opacity=".7"/>
+            <rect x="275" y="198" width="28" height="2" fill="#00f0ff" opacity=".6"/>
+
+            <!-- bottom edge connector -->
+            <rect x="120" y="255" width="360" height="20" fill="#0a0a14" stroke="#3a3a4a" stroke-width=".5"/>
+            <g fill="#bd00ff" opacity=".4">
+              <rect x="130" y="260" width="2" height="10"/><rect x="136" y="260" width="2" height="10"/>
+              <rect x="142" y="260" width="2" height="10"/><rect x="148" y="260" width="2" height="10"/>
+              <rect x="154" y="260" width="2" height="10"/><rect x="160" y="260" width="2" height="10"/>
+              <rect x="450" y="260" width="2" height="10"/><rect x="456" y="260" width="2" height="10"/>
+              <rect x="462" y="260" width="2" height="10"/><rect x="468" y="260" width="2" height="10"/>
+            </g>
+          </svg>
+        </div>
+        <div class="gpu-labels">
+          <span class="lbl-1">21,760 CUDA</span>
+          <span class="lbl-2">32GB GDDR7</span>
+          <span class="lbl-3">575W TGP</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-down"><span>SCROLL</span><i></i></div>
+</section>
+
+<!-- ============== STATS ============== -->
+<section class="stats" id="stats">
+  <div class="wrap">
+    <h2 class="stats-headline reveal">PERFORMANCE THAT <em>REWRITES</em> THE RULES.</h2>
+    <div class="stats-grid">
+      <div class="stat-cell reveal delay-1">
+        <div class="num"><span data-count="240" data-suffix="">0</span><span>FPS</span></div>
+        <div class="lbl">Cyberpunk 2077 · 4K</div>
+        <div class="sub">Path Tracing · DLSS 4 Performance</div>
+      </div>
+      <div class="stat-cell reveal delay-2">
+        <div class="num"><span data-count="3352" data-suffix="">0</span><span>AI TOPS</span></div>
+        <div class="lbl">Tensor Operations</div>
+        <div class="sub">5th-gen Tensor Cores</div>
+      </div>
+      <div class="stat-cell reveal delay-3">
+        <div class="num"><span data-count="318" data-suffix="">0</span><span>RT TFLOPS</span></div>
+        <div class="lbl">Ray-Tracing Cores</div>
+        <div class="sub">4th-gen RT — 2.7× vs RTX 4090</div>
+      </div>
+      <div class="stat-cell reveal delay-4">
+        <div class="num"><span data-count="2" data-suffix="">0</span><span>× FASTER</span></div>
+        <div class="lbl">vs RTX 4090</div>
+        <div class="sub">Avg. native rasterization</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== FEATURES ============== -->
+<section class="features" id="features">
+  <div class="wrap">
+    <div class="features-head">
+      <div class="reveal">
+        <span class="eyebrow">// CORE TECHNOLOGY</span>
+        <h2 class="section-title">Built for the<br/><span class="glow-green">next decade</span> of gaming.</h2>
+      </div>
+      <p class="section-sub reveal delay-1">Six pillars of Blackwell innovation — engineered together to deliver the most uncompromising GPU ever built.</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card reveal delay-1" data-tilt data-hover>
+        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+        <span class="feature-tag">01 / NEURAL</span>
+        <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/><circle cx="12" cy="12" r="4"/></svg></div>
+        <h3>DLSS 4</h3>
+        <p>Multi Frame Generation produces up to three additional frames per render — 8× the FPS uplift of brute-force rasterization, all powered by a transformer-based AI model.</p>
+      </div>
+
+      <div class="feature-card reveal delay-2" data-tilt data-hover>
+        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+        <span class="feature-tag">02 / RT CORES</span>
+        <div class="feature-icon"><svg viewBox="0 0 24 24"><polygon points="12,2 22,8 22,16 12,22 2,16 2,8"/><path d="M12 2v20M2 8l20 8M22 8L2 16"/></svg></div>
+        <h3>RAY RECONSTRUCTION</h3>
+        <p>4th-gen RT cores with mega-geometry deliver photorealistic path-traced visuals in real time — at full 4K, with the lights on.</p>
+      </div>
+
+      <div class="feature-card reveal delay-3" data-tilt data-hover>
+        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+        <span class="feature-tag">03 / AI</span>
+        <div class="feature-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M9 9h6v6H9zM3 9h6M3 15h6M15 9h6M15 15h6M9 3v6M15 3v6M9 15v6M15 15v6"/></svg></div>
+        <h3>AI ACCELERATION</h3>
+        <p>3,352 AI TOPS unlock generative workflows, on-device LLMs, and real-time stable diffusion. Render, train, and create — without leaving your desktop.</p>
+      </div>
+
+      <div class="feature-card reveal delay-1" data-tilt data-hover>
+        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+        <span class="feature-tag">04 / RESOLUTION</span>
+        <div class="feature-icon"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="1"/><path d="M2 19l5-5 4 4 4-4 7 7M14 11l3-3"/></svg></div>
+        <h3>8K READY</h3>
+        <p>Push past 4K. DisplayPort 2.1b delivers true 8K @ 165Hz with HDR — the first card with the bandwidth to actually feed it.</p>
+      </div>
+
+      <div class="feature-card reveal delay-2" data-tilt data-hover>
+        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+        <span class="feature-tag">05 / ARCHITECTURE</span>
+        <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/><path d="M10 6h4M10 17h4M6 10v4M17 10v4"/></svg></div>
+        <h3>BLACKWELL</h3>
+        <p>A custom 3nm process node, 92 billion transistors, fused L2 cache — the deepest re-architecture since Turing.</p>
+      </div>
+
+      <div class="feature-card reveal delay-3" data-tilt data-hover>
+        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+        <span class="feature-tag">06 / STREAMING</span>
+        <div class="feature-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="11"/></svg></div>
+        <h3>NVENC AV1</h3>
+        <p>Two 9th-gen NVENC encoders deliver studio-grade AV1 streaming at 4K120 — broadcast quality, broadcast latency.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== BENCHMARKS ============== -->
+<section class="bench" id="bench">
+  <div class="wrap">
+    <div class="bench-wrap">
+      <div class="reveal">
+        <span class="eyebrow">// LIVE BENCHMARKS</span>
+        <h2 class="section-title">No mercy.<br/><span class="glow-purple">Just numbers.</span></h2>
+        <p class="section-sub" style="margin-top:18px">Independent third-party benchmarks. Toggle resolution and ray-tracing presets to see exactly how the RTX 5090 obliterates the prior generation.</p>
+        <div class="bench-toggles" id="benchToggles">
+          <button class="toggle active" data-preset="rt-4k">4K · RT ON</button>
+          <button class="toggle" data-preset="raster-4k">4K · RT OFF</button>
+          <button class="toggle" data-preset="rt-1440">1440p · RT</button>
+        </div>
+      </div>
+
+      <div class="bench-chart reveal delay-2">
+        <div class="bench-chart-head">
+          <span>SETTINGS · DLSS 4 PERF · FRAME GEN ON</span>
+          <span style="color:var(--green)">● LIVE</span>
+        </div>
+        <div id="benchRows">
+          <!-- rows injected by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== PRODUCTS ============== -->
+<section class="products" id="products">
+  <div class="wrap">
+    <div class="products-head reveal">
+      <span class="eyebrow">// AVAILABLE MODELS</span>
+      <h2 class="section-title">CHOOSE YOUR <span class="glow-cyan">WEAPON</span>.</h2>
+      <p class="section-sub">Three variants. Same monstrous silicon. Pick the cooler that matches your build philosophy.</p>
+    </div>
+
+    <div class="products-grid">
+      <div class="product-card reveal delay-1" data-tilt data-hover>
+        <div class="product-vendor">// FOUNDERS EDITION</div>
+        <div class="product-name">NVIDIA<br/>FOUNDERS EDITION</div>
+        <div class="product-tag">Reference design · Dual-flow-through</div>
+        <div class="product-visual">
+          <svg viewBox="0 0 200 100"><rect x="10" y="30" width="180" height="40" fill="#1a1a26" stroke="#76B900" stroke-width="1"/><circle cx="60" cy="50" r="14" fill="#05050a" stroke="#76B900" stroke-width="1"/><circle cx="140" cy="50" r="14" fill="#05050a" stroke="#76B900" stroke-width="1"/><rect x="90" y="42" width="20" height="16" fill="#05050a" stroke="#00f0ff" stroke-width=".5"/></svg>
+        </div>
+        <div class="product-price">
+          <span class="p">$1,999</span>
+          <span class="save">FREE SHIPPING</span>
+        </div>
+        <ul class="product-specs">
+          <li>Base Clock <b>2.01 GHz</b></li>
+          <li>Boost Clock <b>2.41 GHz</b></li>
+          <li>TGP <b>575 W</b></li>
+          <li>Length <b>304 mm</b></li>
+        </ul>
+        <button class="btn btn-ghost btn-add" data-hover>ADD TO CART</button>
+      </div>
+
+      <div class="product-card featured reveal delay-2" data-tilt data-hover>
+        <div class="product-badge">★ MOST POPULAR ★</div>
+        <div class="product-vendor">// ASUS · ROG STRIX</div>
+        <div class="product-name">ROG STRIX<br/>OC EDITION</div>
+        <div class="product-tag">Triple-axial · GameCool · OC binned</div>
+        <div class="product-visual">
+          <svg viewBox="0 0 200 100"><rect x="6" y="25" width="188" height="50" fill="#1a1a26" stroke="#bd00ff" stroke-width="1"/><circle cx="42" cy="50" r="16" fill="#05050a" stroke="#bd00ff" stroke-width="1"/><circle cx="100" cy="50" r="16" fill="#05050a" stroke="#76B900" stroke-width="1"/><circle cx="158" cy="50" r="16" fill="#05050a" stroke="#00f0ff" stroke-width="1"/></svg>
+        </div>
+        <div class="product-price">
+          <span class="p glow-green">$2,299</span>
+          <span class="strike">$2,499</span>
+        </div>
+        <ul class="product-specs">
+          <li>Boost Clock <b>2.55 GHz</b></li>
+          <li>VRM Phases <b>26-phase</b></li>
+          <li>TGP <b>600 W</b></li>
+          <li>RGB <b>ARGB Aura</b></li>
+        </ul>
+        <button class="btn btn-primary btn-add" data-hover>
+          ADD TO CART
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <div class="product-card reveal delay-3" data-tilt data-hover>
+        <div class="product-vendor">// MSI · SUPRIM</div>
+        <div class="product-name">SUPRIM<br/>LIQUID X</div>
+        <div class="product-tag">240mm AIO · Whisper silence</div>
+        <div class="product-visual">
+          <svg viewBox="0 0 200 100"><rect x="14" y="32" width="172" height="36" fill="#1a1a26" stroke="#00f0ff" stroke-width="1"/><rect x="60" y="20" width="80" height="60" fill="#05050a" stroke="#00f0ff" stroke-width=".5"/><circle cx="100" cy="50" r="22" fill="none" stroke="#00f0ff" stroke-width="1"/><circle cx="100" cy="50" r="6" fill="#00f0ff"/></svg>
+        </div>
+        <div class="product-price">
+          <span class="p">$2,499</span>
+          <span class="save">PREMIUM</span>
+        </div>
+        <ul class="product-specs">
+          <li>Boost Clock <b>2.61 GHz</b></li>
+          <li>Cooling <b>240mm AIO</b></li>
+          <li>Acoustic <b>18 dB(A)</b></li>
+          <li>Backplate <b>Vapor Chamber</b></li>
+        </ul>
+        <button class="btn btn-ghost btn-add" data-hover>ADD TO CART</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== URGENCY ============== -->
+<section class="urgency">
+  <div class="wrap">
+    <div class="urgency-card reveal">
+      <div class="urgency-left">
+        <span class="urgency-pulse"></span>
+        <div>
+          <div class="urgency-text">⚡ ONLY <b id="stockNum">7</b> LEFT IN STOCK ⚡</div>
+          <div style="font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.2em;margin-top:6px">FLASH DEAL ENDS IN</div>
+        </div>
+      </div>
+      <div class="countdown" id="countdown">
+        <div class="cd-cell"><div class="n" id="cdH">00</div><div class="l">Hrs</div></div>
+        <div class="cd-cell"><div class="n" id="cdM">00</div><div class="l">Min</div></div>
+        <div class="cd-cell"><div class="n" id="cdS">00</div><div class="l">Sec</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== REVIEWS ============== -->
+<section class="reviews">
+  <div class="wrap">
+    <div class="reviews-head">
+      <div class="reveal">
+        <span class="eyebrow">// VERIFIED OPERATORS</span>
+        <h2 class="section-title">Reviews from <span class="glow-green">the elite</span>.</h2>
+      </div>
+      <div class="reviews-rating reveal delay-1">
+        <div class="big">4.97 / 5</div>
+        <div class="lbl">12,847 Reviews</div>
+      </div>
+    </div>
+    <div class="reviews-grid">
+      <div class="review reveal delay-1" data-hover>
+        <div class="review-stars"><i></i><i></i><i></i><i></i><i></i></div>
+        <p>"I retired my 4090 the day this landed. Cyberpunk path-tracing at native 4K with DLSS Quality runs at 110 FPS. This card is not iterative — it's generational."</p>
+        <div class="review-author">
+          <div class="review-avatar">VK</div>
+          <div>
+            <div class="review-name">Viktor Krause</div>
+            <div class="review-handle">@vkr_renders · Verified</div>
+          </div>
+        </div>
+      </div>
+      <div class="review reveal delay-2" data-hover>
+        <div class="review-stars"><i></i><i></i><i></i><i></i><i></i></div>
+        <p>"Training a 13B LLM locally on 32GB GDDR7? Insane. The TOPS are real. My studio pipeline got 3× faster overnight."</p>
+        <div class="review-author">
+          <div class="review-avatar" style="background:linear-gradient(135deg,var(--purple),var(--cyan))">SR</div>
+          <div>
+            <div class="review-name">Sana Rodríguez</div>
+            <div class="review-handle">@sr_ml · ML Engineer</div>
+          </div>
+        </div>
+      </div>
+      <div class="review reveal delay-3" data-hover>
+        <div class="review-stars"><i></i><i></i><i></i><i></i><i></i></div>
+        <p>"Streamed 4K120 AV1 to Twitch with zero CPU overhead. The dual NVENC is a sleeper feature — total game-changer for content creators."</p>
+        <div class="review-author">
+          <div class="review-avatar" style="background:linear-gradient(135deg,var(--cyan),var(--green))">DT</div>
+          <div>
+            <div class="review-name">Damon Tran</div>
+            <div class="review-handle">@damonplays · 1.2M followers</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== FAQ ============== -->
+<section class="faq" id="faq">
+  <div class="wrap">
+    <div class="faq-wrap">
+      <div class="reveal">
+        <span class="eyebrow">// FREQUENTLY ASKED</span>
+        <h2 class="section-title">Questions?<br/><span class="glow-cyan">Answered.</span></h2>
+        <p class="section-sub" style="margin-top:18px">Everything you need to know before pulling the trigger. Still curious? Our 24/7 support team lives in the chat below.</p>
+      </div>
+      <div class="faq-list reveal delay-1" id="faqList">
+        <div class="faq-item open">
+          <button class="faq-q" data-hover>What PSU do I need? <span class="icn">+</span></button>
+          <div class="faq-a"><p>NVIDIA recommends a minimum 1,000W PSU rated 80+ Gold. For the Strix OC and Suprim Liquid X (600W TGP), step up to 1,200W with native 12V-2x6 cabling for full headroom.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" data-hover>Is it backwards compatible with PCIe 4.0? <span class="icn">+</span></button>
+          <div class="faq-a"><p>Yes. The RTX 5090 uses PCIe 5.0 x16 and is fully backwards compatible with PCIe 4.0 and 3.0 motherboards. You'll see a marginal bandwidth reduction in synthetic benchmarks — essentially zero in real games.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" data-hover>When does it ship? <span class="icn">+</span></button>
+          <div class="faq-a"><p>In-stock units ship within 24 hours via overnight courier with signature confirmation. International orders ship via DHL Express, 2-4 business days.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" data-hover>What's the warranty? <span class="icn">+</span></button>
+          <div class="faq-a"><p>Founders Edition: 3-year manufacturer warranty. ASUS ROG Strix and MSI Suprim include 4-year extended coverage. All cards are RMA-covered through our priority partner program — average turnaround 48 hours.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" data-hover>Will it fit in my case? <span class="icn">+</span></button>
+          <div class="faq-a"><p>Founders Edition: 304mm. Strix OC: 357mm (3.5-slot). Suprim Liquid X: 273mm card + 240mm radiator. Measure twice — these are absolute units.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== NEWSLETTER ============== -->
+<section class="news">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow">// CLASSIFIED ACCESS</span>
+      <h2>JOIN THE <em>ELITE</em>.</h2>
+      <p>Early drops, restock alerts, and operator-only deals. We don't spam — we transmit.</p>
+      <form class="news-form" onsubmit="event.preventDefault();this.querySelector('button').innerText='// TRANSMISSION RECEIVED'">
+        <input type="email" placeholder="operator@domain.net" required/>
+        <button data-hover>SUBSCRIBE</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============== FOOTER ============== -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot">
+        <div class="foot-brand">NEX<b>Ø</b>S</div>
+        <p class="foot-about">Authorized premium retailer of NVIDIA RTX 5090 graphics cards. Direct partnerships with ASUS, MSI, and NVIDIA. Shipping to 47 countries since 2019.</p>
+      </div>
+      <div class="foot">
+        <h4>Shop</h4>
+        <ul><li><a href="#">RTX 5090</a></li><li><a href="#">RTX 5080</a></li><li><a href="#">Bundles</a></li><li><a href="#">Refurbished</a></li></ul>
+      </div>
+      <div class="foot">
+        <h4>Support</h4>
+        <ul><li><a href="#">Contact</a></li><li><a href="#">Warranty</a></li><li><a href="#">Shipping</a></li><li><a href="#">Returns</a></li></ul>
+      </div>
+      <div class="foot">
+        <h4>Connect</h4>
+        <ul><li><a href="#">Discord</a></li><li><a href="#">Twitter / X</a></li><li><a href="#">YouTube</a></li><li><a href="#">Twitch</a></li></ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 NEXØS SYSTEMS · ALL RIGHTS RESERVED</span>
+      <div class="foot-pays">
+        <b>VISA</b><b>MASTERCARD</b><b>AMEX</b><b>CRYPTO</b>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============== LOADER ============== */
+window.addEventListener('load',()=>setTimeout(()=>document.getElementById('loader').classList.add('is-done'),2300));
+
+/* ============== CUSTOM CURSOR ============== */
+const cur=document.getElementById('cursor');
+const ring=document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+window.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+function animateRing(){rx+=(mx-rx)*.18;ry+=(my-ry)*.18;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animateRing)}
+animateRing();
+// trail
+window.addEventListener('mousemove',e=>{
+  if(Math.random()>.5)return;
+  const t=document.createElement('div');t.className='cursor-trail';
+  t.style.left=e.clientX+'px';t.style.top=e.clientY+'px';
+  t.style.background=['#76B900','#00f0ff','#bd00ff'][Math.floor(Math.random()*3)];
+  t.style.boxShadow=`0 0 10px ${t.style.background}`;
+  document.body.appendChild(t);
+  t.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:'translate(-50%,-50%) scale(.2)',opacity:0}],{duration:600,easing:'ease-out'});
+  setTimeout(()=>t.remove(),600);
+});
+document.querySelectorAll('[data-hover]').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.classList.add('is-hover');ring.classList.add('is-hover')});
+  el.addEventListener('mouseleave',()=>{cur.classList.remove('is-hover');ring.classList.remove('is-hover')});
+});
+
+/* ============== PARTICLES ============== */
+const cv=document.getElementById('particles');const ctx=cv.getContext('2d');
+function resize(){cv.width=innerWidth;cv.height=innerHeight}resize();window.addEventListener('resize',resize);
+const COLORS=['#76B900','#00f0ff','#bd00ff'];
+const parts=[];
+for(let i=0;i<70;i++){
+  parts.push({
+    x:Math.random()*cv.width,y:Math.random()*cv.height,
+    vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,
+    r:Math.random()*1.6+.3,c:COLORS[Math.floor(Math.random()*COLORS.length)]
+  });
+}
+function tick(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  parts.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0||p.x>cv.width)p.vx*=-1;
+    if(p.y<0||p.y>cv.height)p.vy*=-1;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);
+    ctx.fillStyle=p.c;ctx.shadowColor=p.c;ctx.shadowBlur=10;ctx.fill();
+  });
+  // connecting lines
+  for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++){
+    const dx=parts[i].x-parts[j].x,dy=parts[i].y-parts[j].y;const d=dx*dx+dy*dy;
+    if(d<18000){
+      ctx.beginPath();ctx.moveTo(parts[i].x,parts[i].y);ctx.lineTo(parts[j].x,parts[j].y);
+      ctx.strokeStyle=`rgba(118,185,0,${.18*(1-d/18000)})`;ctx.lineWidth=.4;ctx.shadowBlur=0;ctx.stroke();
+    }
+  }
+  requestAnimationFrame(tick);
+}
+tick();
+
+/* ============== NAV SCROLL ============== */
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>40));
+
+/* ============== REVEAL ON SCROLL ============== */
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-in');io.unobserve(e.target)}});
+},{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ============== COUNTER ANIMATION ============== */
+const countIO=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting)return;
+    const el=e.target;const target=+el.dataset.count;const dur=1800;const start=performance.now();
+    function step(t){
+      const p=Math.min((t-start)/dur,1);
+      const ease=1-Math.pow(1-p,3);
+      el.textContent=Math.floor(target*ease).toLocaleString();
+      if(p<1)requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+    countIO.unobserve(el);
+  });
+},{threshold:.4});
+document.querySelectorAll('[data-count]').forEach(el=>countIO.observe(el));
+
+/* ============== FEATURE TILT + GLOW POSITION ============== */
+document.querySelectorAll('[data-tilt]').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    const px=((e.clientX-r.left)/r.width)*100;
+    const py=((e.clientY-r.top)/r.height)*100;
+    card.style.setProperty('--mx',px+'%');
+    card.style.setProperty('--my',py+'%');
+    const rx=((py/100)-.5)*-6;
+    const ry=((px/100)-.5)*6;
+    card.style.transform=`perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-6px)`;
+  });
+  card.addEventListener('mouseleave',()=>{card.style.transform=''});
+});
+
+/* ============== BENCHMARKS ============== */
+const GAMES={
+  'rt-4k':[
+    {g:'Cyberpunk 2077',rt:true,a:240,b:118},
+    {g:'Alan Wake 2',rt:true,a:182,b:91},
+    {g:'Black Myth: Wukong',rt:true,a:165,b:84},
+    {g:'Hogwarts Legacy',rt:true,a:204,b:108}
+  ],
+  'raster-4k':[
+    {g:'Cyberpunk 2077',a:178,b:97},
+    {g:'Alan Wake 2',a:144,b:78},
+    {g:'Black Myth: Wukong',a:138,b:74},
+    {g:'Hogwarts Legacy',a:172,b:96}
+  ],
+  'rt-1440':[
+    {g:'Cyberpunk 2077',rt:true,a:312,b:178},
+    {g:'Alan Wake 2',a:268,b:152},
+    {g:'Black Myth: Wukong',a:240,b:136},
+    {g:'Hogwarts Legacy',a:298,b:164}
+  ]
+};
+function renderBench(preset){
+  const rows=document.getElementById('benchRows');rows.innerHTML='';
+  const data=GAMES[preset];const max=Math.max(...data.map(d=>d.a));
+  data.forEach((d,i)=>{
+    const row=document.createElement('div');row.className='bench-row';
+    row.innerHTML=`
+      <div class="bench-label"><span class="game">${d.g}</span><span class="fps">AVG FPS · DLSS 4</span></div>
+      <div class="bench-bars">
+        <div class="bar"><div class="bar-fill is-5090"><span class="bar-tag">RTX 5090</span><span class="bar-val">${d.a} FPS</span></div></div>
+        <div class="bar"><div class="bar-fill is-4090"><span class="bar-tag muted">RTX 4090</span><span class="bar-val">${d.b} FPS</span></div></div>
+      </div>`;
+    rows.appendChild(row);
+    setTimeout(()=>{
+      row.querySelector('.is-5090').style.width=(d.a/max*100)+'%';
+      row.querySelector('.is-4090').style.width=(d.b/max*100)+'%';
+    },80+i*120);
+  });
+}
+renderBench('rt-4k');
+document.getElementById('benchToggles').addEventListener('click',e=>{
+  const t=e.target.closest('.toggle');if(!t)return;
+  document.querySelectorAll('#benchToggles .toggle').forEach(b=>b.classList.remove('active'));
+  t.classList.add('active');renderBench(t.dataset.preset);
+});
+
+/* ============== FAQ ACCORDION ============== */
+document.getElementById('faqList').addEventListener('click',e=>{
+  const q=e.target.closest('.faq-q');if(!q)return;
+  const item=q.parentElement;item.classList.toggle('open');
+});
+
+/* ============== COUNTDOWN ============== */
+const end=new Date();end.setHours(end.getHours()+5,42,17);
+function cd(){
+  let d=Math.max(0,end-new Date());
+  const h=Math.floor(d/3600000);d-=h*3600000;
+  const m=Math.floor(d/60000);d-=m*60000;
+  const s=Math.floor(d/1000);
+  document.getElementById('cdH').textContent=String(h).padStart(2,'0');
+  document.getElementById('cdM').textContent=String(m).padStart(2,'0');
+  document.getElementById('cdS').textContent=String(s).padStart(2,'0');
+}
+cd();setInterval(cd,1000);
+
+/* ============== KONAMI CODE ============== */
+const KONAMI=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+let kIdx=0;
+window.addEventListener('keydown',e=>{
+  if(e.key.toLowerCase()===KONAMI[kIdx].toLowerCase()){
+    kIdx++;
+    if(kIdx===KONAMI.length){
+      document.documentElement.classList.toggle('rgb-chaos');
+      kIdx=0;
+    }
+  }else{kIdx=0}
+});
+
+/* ============== PARALLAX HERO GLOW ============== */
+const heroRight=document.querySelector('.hero-right');
+if(heroRight){
+  window.addEventListener('scroll',()=>{
+    const y=window.scrollY;
+    if(y<800){
+      heroRight.style.transform=`translateY(${y*.18}px)`;
+      heroRight.style.opacity=Math.max(0,1-y/700);
+    }
+  });
+}
+</script>
+
+</body>
+</html>
